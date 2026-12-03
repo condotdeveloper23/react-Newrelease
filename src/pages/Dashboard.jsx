@@ -136,13 +136,21 @@ export default function Dashboard() {
       ),
     [content, q],
   );
+  // const shownFiles = useMemo(
+  //   () =>
+  //     (content?.files || []).filter((f) =>
+  //       f.filename.toLowerCase().includes(q),
+  //     ),
+  //   [content, q],
+  // );
+
   const shownFiles = useMemo(
-    () =>
-      (content?.files || []).filter((f) =>
-        f.filename.toLowerCase().includes(q),
-      ),
-    [content, q],
-  );
+  () =>
+    (content?.files || [])
+      .filter((f) => f.filename.toLowerCase().includes(q))
+      .sort((a, b) => (b.modified_at || 0) - (a.modified_at || 0)),
+  [content, q],
+);
 
   const totalItems =
     (content?.folders.length || 0) + (content?.files.length || 0);
@@ -255,23 +263,16 @@ export default function Dashboard() {
               You do not have access to any folders.
             </div>
           )}
-          <div className="release-grid">
+          <div className="folder-grid">
             {folders.map((f) => (
               <div
                 key={f.id}
-                className="release-card"
+                className="folder-card"
                 title={f.name}
                 onClick={() => openRoot(f.name)}
               >
-                <div className="release-icon">
-                  <i
-                    className="fas fa-folder fa-2x"
-                    style={{ color: "#FFB300" }}
-                  />
-                </div>
-                <div className="release-name fw-semibold">
-                  {display(f.name)}
-                </div>
+                <i className="fas fa-folder folder-card__icon" />
+                <div className="folder-card__name">{display(f.name)}</div>
               </div>
             ))}
           </div>
@@ -285,52 +286,72 @@ export default function Dashboard() {
       )}
 
       {stack.length > 0 && !folderLoading && content && !folderError && (
-        <div className="release-grid">
-          {shownFolders.map((sub) => {
-            const name = sub.split("/").pop();
-            return (
-              <div
-                key={sub}
-                className="release-card"
-                title={name}
-                onClick={() => openSub(sub)}
-              >
-                <div className="release-icon">
-                  <i className="fas fa-folder" style={{ color: "#FFB300" }} />
-                </div>
-                <div className="release-name">{name}</div>
-              </div>
-            );
-          })}
+        <>
+          {/* Subfolders (grid) */}
 
-          {shownFiles.map((file) => (
-            <div
-              key={file.filename}
-              className="release-card"
-              title={file.filename}
-              style={{ cursor: "default" }}
-            >
-              <div className="release-icon">
-                <i className="fas fa-file" style={{ color: "#6c757d" }} />
-              </div>
-              <div className="release-name">{file.filename}</div>
-              {(file.size != null || file.modified_at) && (
-                <div className="text-muted small">
-                  {formatSize(file.size)}
-                  {file.size != null && file.modified_at ? " · " : ""}
-                  {formatDate(file.modified_at)}
-                </div>
-              )}
-              <a
-                href={fileUrl(file.download_url)}
-                download
-                aria-label={`Download ${file.filename}`}
-                className="text-danger d-inline-block mt-2"
-              >
-                <i className="fas fa-download" />
-              </a>
+          {/* Subfolders (grid) */}
+          {shownFolders.length > 0 && (
+            <div className="release-grid mb-4">
+              {shownFolders.map((sub) => {
+                const name = sub.split("/").pop();
+                return (
+                  <div
+                    key={sub}
+                      className="release-card release-card--bordered"
+                    title={name}
+                    onClick={() => openSub(sub)}
+                  >
+                    <div className="release-icon">
+                      <i
+                        className="fas fa-folder"
+                        style={{ color: "#FFB300" }}
+                      />
+                    </div>
+                    <div className="release-name">{name}</div>
+                  </div>
+                );
+              })}
             </div>
-          ))}
+          )}
+
+          {/* Files (list) */}
+          {shownFiles.length > 0 && (
+            <ul className="list-group">
+              {shownFiles.map((file) => (
+                <li
+                  key={file.filename}
+                  className="list-group-item d-flex align-items-center justify-content-between gap-3"
+                >
+                  <div className="d-flex align-items-center gap-3 overflow-hidden">
+                    <i className="fas fa-file text-secondary" />
+                    <div className="overflow-hidden">
+                      <div
+                        className="fw-semibold text-truncate"
+                        title={file.filename}
+                      >
+                        {file.filename}
+                      </div>
+                      {(file.size != null || file.modified_at) && (
+                        <div className="text-muted small">
+                          {formatSize(file.size)}
+                          {file.size != null && file.modified_at ? " · " : ""}
+                          {formatDate(file.modified_at)}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                  <a
+                    href={fileUrl(file.download_url)}
+                    download
+                    aria-label={`Download ${file.filename}`}
+                    className="btn btn-outline-danger btn-sm flex-shrink-0"
+                  >
+                    <i className="fas fa-download" /> Download
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
 
           {totalItems === 0 && (
             <div className="text-muted">This folder is empty.</div>
@@ -340,7 +361,7 @@ export default function Dashboard() {
             shownFiles.length === 0 && (
               <div className="text-muted">No results for "{query}".</div>
             )}
-        </div>
+        </>
       )}
     </>
   );

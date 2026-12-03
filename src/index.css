@@ -35,3 +35,67 @@ table.dataTable thead .sorting_desc {
   color: #fff !important;
   /* margin-top: 4px !important; */
 }
+
+.folder-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 20px;
+  margin-top: 8px;
+}
+
+.folder-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  height: 150px;
+  padding: 16px;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-top: 4px solid #dc3545; /* red accent on top only */
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.folder-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 24px rgba(220, 53, 69, 0.15);
+  border-color: #dc3545;
+}
+
+.folder-card__icon {
+  font-size: 48px;
+  color: #ffb300;
+}
+
+.folder-card__name {
+  max-width: 100%;
+  font-size: 15px;
+  font-weight: 600;
+  color: #212529;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.release-card--bordered {
+  box-shadow:
+    inset 0 0 0 1px #e5e7eb,
+    inset 0 4px 0 #dc3545,
+    0 1px 3px rgba(0, 0, 0, 0.06);
+  border-radius: 12px;
+  transition: box-shadow 0.2s ease;
+}
+
+.release-card--bordered:hover {
+  box-shadow:
+    inset 0 0 0 1px #dc3545,
+    inset 0 4px 0 #dc3545,
+    0 6px 16px rgba(220, 53, 69, 0.15);
+}
